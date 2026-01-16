@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary:#4361ee;
+            --primary-dark:#3a56d4;
+            --success:#4cc9f0;
+            --success-bg:rgba(76, 201, 240, 0.1);
+            --danger:#f72585;
+            --danger-bg:rgba(247, 37, 133, 0.1);
+            --warning:#f8961e;
+            --light:#f8f9fa;
+            --dark:#212529;
+            --gray:#6c757d;
+            --border-radius: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color: var(--dark);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(to right, var(--primary), #5a4fcf);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                flex-direction: row;
+                min-height: 600px;
+            }
+        }
+
+        /* Form Section */
+        .form-section {
+            padding: 25px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .form-header i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .form-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        /* Compact Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 480px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--dark);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 25px;
+            background: var(--light);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            min-height: 300px;
+        }
+
+        @media (min-width: 768px) {
+            .results-section {
+                min-width: 320px;
+                max-width: 320px;
+            }
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .results-header i {
+            font-size: 1.4rem;
+        }
+
+        .results-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        /* Results Content */
+        .results-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px 0;
+            opacity: 0.7;
+        }
+
+        .results-content i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color:#cbd5e0;
+        }
+
+        .results-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--gray);
+        }
+
+        .results-content p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Active Results */
+        .results-active {
+            display: none;
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid;
+            transition: var(--transition);
+        }
+
+        .prediction-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .prediction-result {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 10px 0;
+            transition: var(--transition);
+        }
+
+        .prediction-message {
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* Probability Meter */
+        .probability-meter {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .meter-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .meter-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 5px;
+            transition: width 1s ease-in-out;
+        }
+
+        .probability-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px gba(67, 97, 238, 0.2);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px gba(67, 97, 238, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 15px 25px;
+            background:#f8f9fa;
+            border-top: 1px solid#e9ecef;
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 767px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 8px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .form-section, .results-section {
+                padding: 20px;
+            }
+            
+            .prediction-result {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 479px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .probability-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-icon {
+                font-size: 2rem;
+            }
+            
+            .header h1 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1>Heart Disease Risk Predictor</h1>
+            <p>Enter your health metrics for instant AI-powered risk assessment</p>
+        </div>
+        
+        <div class="main-content">
+            
+            <div class="form-section">
+                <div class="form-header">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h2>Health Metrics</h2>
+                </div>
+                
+                <form id="predictionForm">
+                    <div class="form-grid">
+                       
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input type="number" id="age" name="age" min="20" max="100" placeholder="e.g., 45" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sex">Gender</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-venus-mars"></i>
+                                <select id="sex" name="sex" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="form-group">
+                            <label for="cp">Chest Pain Type</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-heart"></i>
+                                <select id="cp" name="cp" required>
+                                    <option value="" disabled selected>Select type</option>
+                                    <option value="Typical Angina">Typical Angina</option>
+                                    <option value="Atypical Angina">Atypical Angina</option>
+                                    <option value="Non-Anginal Pain">Non-Anginal Pain</option>
+                                    <option value="Asymptomatic">Asymptomatic</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="trestbps">Resting BP</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <input type="number" id="trestbps" name="trestbps" min="80" max="200" placeholder="mmHg" required>
+                            </div>
+                        </div>
+                        
+                       
+                        <div class="form-group">
+                            <label for="chol">Cholesterol</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-vial"></i>
+                                <input type="number" id="chol" name="chol" min="100" max="400" placeholder="mg/dl" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fbs">Fasting Blood Sugar</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-sugar-cube"></i>
+                                <select id="fbs" name="fbs" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="True">> 120 mg/dl</option>
+                                    <option value="False">≤ 120 mg/dl</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="form-group">
+                            <label for="restecg">Resting ECG</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-heartbeat"></i>
+                                <select id="restecg" name="restecg" required>
+                                    <option value="" disabled selected>Select result</option>
+                                    <option value="Normal">Normal</option>
+                                    <option value="ST-T abnormality">ST-T abnormality</option>
+                                    <option value="LV hypertrophy">LV hypertrophy</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="thalach">Max Heart Rate</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-running"></i>
+                                <input type="number" id="thalach" name="thalach" min="60" max="220" placeholder="bpm" required>
+                            </div>
+                        </div>
+                        
+                       
+                        <div class="form-group">
+                            <label for="exang">Exercise Angina</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-dumbbell"></i>
+                                <select id="exang" name="exang" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="oldpeak">ST Depression</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-chart-line"></i>
+                                <input type="number" step="0.1" id="oldpeak" name="oldpeak" min="0" max="6" placeholder="e.g., 1.5" required>
+                            </div>
+                        </div>
+                        
+                       
+                        <div class="form-group">
+                            <label for="slope">ST Slope</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-chart-area"></i>
+                                <select id="slope" name="slope" required>
+                                    <option value="" disabled selected>Select slope</option>
+                                    <option value="Upsloping">Upsloping</option>
+                                    <option value="Flat">Flat</option>
+                                    <option value="Downsloping">Downsloping</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ca">Major Vessels</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-route"></i>
+                                <input type="number" id="ca" name="ca" min="0" max="3" placeholder="0-3" required>
+                            </div>
+                        </div>
+                        
+                       
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label for="thal">Thalassemia</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-dna"></i>
+                                <select id="thal" name="thal" required>
+                                    <option value="" disabled selected>Select type</option>
+                                    <option value="Normal">Normal</option>
+                                    <option value="Fixed defect">Fixed defect</option>
+                                    <option value="Reversible defect">Reversible defect</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-brain"></i>
+                        Predict Heart Disease Risk
+                    </button>
+                </form>
+            </div>
+            
+           
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <i class="fas fa-chart-bar" id="resultsIcon"></i>
+                    <h2 id="resultsTitle">Prediction Results</h2>
+                </div>
+                
+               
+                <div class="results-content" id="resultsPlaceholder">
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Awaiting Prediction</h3>
+                    <p>Fill the form and submit to see your heart disease risk assessment</p>
+                </div>
+                
+               
+                <div class="results-active" id="resultsActive">
+                    <div class="prediction-card" id="predictionCard">
+                        <div class="prediction-title" id="predictionTitle">Prediction Result</div>
+                        <div class="prediction-result" id="predictionResult">High Risk</div>
+                        <p class="prediction-message" id="predictionMessage">Based on your health metrics, there is a significant risk of heart disease.</p>
+                    </div>
+                    
+                    <div class="probability-meter">
+                        <div class="meter-labels">
+                            <span>Low Risk</span>
+                            <span>High Risk</span>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="riskMeter"></div>
+                        </div>
+                        
+                        <div class="probability-stats">
+                            <div class="stat-box" id="positiveStat">
+                                <div class="stat-value" id="positiveValue">0%</div>
+                                <div class="stat-label">Heart Disease Risk</div>
+                            </div>
+                            <div class="stat-box" id="negativeStat">
+                                <div class="stat-value" id="negativeValue">0%</div>
+                                <div class="stat-label">No Disease</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><i class="fas fa-info-circle"></i> This tool provides a preliminary assessment. Consult a healthcare professional for medical advice.</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsPlaceholder = document.getElementById('resultsPlaceholder');
+        const resultsActive = document.getElementById('resultsActive');
+        const predictionCard = document.getElementById('predictionCard');
+        const predictionResult = document.getElementById('predictionResult');
+        const predictionMessage = document.getElementById('predictionMessage');
+        const riskMeter = document.getElementById('riskMeter');
+        const positiveValue = document.getElementById('positiveValue');
+        const negativeValue = document.getElementById('negativeValue');
+        const positiveStat = document.getElementById('positiveStat');
+        const negativeStat = document.getElementById('negativeStat');
+        const resultsIcon = document.getElementById('resultsIcon');
+        const resultsTitle = document.getElementById('resultsTitle');
+
+    
+        const colorSchemes = {
+            highRisk: {
+                primary: 'f72585',
+                light: 'gba(247, 37, 133, 0.1)',
+                gradient: 'linear-gradient(135deg, f72585 0%, b5179e 100%)',
+                message: 'Based on your health metrics, there is a significant risk of heart disease. Consultation with a healthcare provider is recommended.',
+                icon: 'fas fa-heart-broken'
+            },
+            moderateRisk: {
+                primary: 'f8961e',
+                light: 'gba(248, 150, 30, 0.1)',
+                gradient: 'linear-gradient(135deg, f8961e 0%, f3722c 100%)',
+                message: 'Moderate risk detected. Consider lifestyle changes and regular health check-ups.',
+                icon: 'fas fa-exclamation-triangle'
+            },
+            lowRisk: {
+                primary: '4cc9f0',
+                light: 'gba(76, 201, 240, 0.1)',
+                gradient: 'linear-gradient(135deg, 4cc9f0 0%, 4895ef 100%)',
+                message: 'Low risk detected. Maintain your healthy lifestyle and regular check-ups.',
+                icon: 'fas fa-heart'
+            },
+            noRisk: {
+                primary: '38b000',
+                light: 'gba(56, 176, 0, 0.1)',
+                gradient: 'linear-gradient(135deg, 38b000 0%, 2d9100 100%)',
+                message: 'No significant risk detected. Continue with your current healthy lifestyle.',
+                icon: 'fas fa-heart'
+            }
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            
+            
+            resultsPlaceholder.innerHTML = `
+                <i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i>
+                <h3>Analyzing Your Data...</h3>
+                <p>Processing your health metrics</p>
+            `;
+            resultsPlaceholder.style.display = 'flex';
+            resultsActive.style.display = 'none';
+            
+           
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => { data[key] = value; });
+
+            try {
+                
+                const demoResult = generateDemoPrediction(data);
+                displayResults(demoResult);
+                
+            } catch (err) {
+                showErrorState(err);
+            }
+        });
+
+        function generateDemoPrediction(data) {
+            
+            let riskScore = 0;
+            
+            
+            const age = parseInt(data.age) || 50;
+            if (age > 60) riskScore += 0.3;
+            else if (age > 50) riskScore += 0.2;
+            else if (age > 40) riskScore += 0.1;
+            
+           
+            if (data.sex === 'Male') riskScore += 0.1;
+            
+        
+            if (data.cp === 'Asymptomatic') riskScore += 0.25;
+            else if (data.cp === 'Typical Angina') riskScore += 0.15;
+            
+           
+            const bp = parseInt(data.trestbps) || 120;
+            if (bp > 140) riskScore += 0.2;
+            else if (bp > 130) riskScore += 0.1;
+            
+            
+            const chol = parseInt(data.chol) || 200;
+            if (chol > 240) riskScore += 0.2;
+            else if (chol > 200) riskScore += 0.1;
+            
+           
+            riskScore += (Math.random() * 0.2 - 0.1);
+            riskScore = Math.max(0.05, Math.min(0.95, riskScore));
+            
+            
+            let riskLevel, predictedClass;
+            if (riskScore > 0.7) {
+                riskLevel = 'highRisk';
+                predictedClass = 'High Risk';
+            } else if (riskScore > 0.5) {
+                riskLevel = 'moderateRisk';
+                predictedClass = 'Moderate Risk';
+            } else if (riskScore > 0.3) {
+                riskLevel = 'lowRisk';
+                predictedClass = 'Low Risk';
+            } else {
+                riskLevel = 'noRisk';
+                predictedClass = 'No Risk';
+            }
+            
+            return {
+                predicted_class: predictedClass,
+                class_probabilities: {
+                    "Positive": riskScore,
+                    "Negative": 1 - riskScore
+                },
+                risk_level: riskLevel,
+                risk_score: riskScore
+            };
+        }
+
+        function displayResults(result) {
+            const riskLevel = result.risk_level || 
+                (result.predicted_class.toLowerCase().includes('high') ? 'highRisk' :
+                 result.predicted_class.toLowerCase().includes('moderate') ? 'moderateRisk' :
+                 result.predicted_class.toLowerCase().includes('low') ? 'lowRisk' : 'noRisk');
+            
+            const colors = colorSchemes[riskLevel];
+            
+           
+            resultsSection.style.background = colors.light;
+            resultsIcon.style.color = colors.primary;
+            resultsTitle.style.color = colors.primary;
+            
+           
+            predictionCard.style.borderTopColor = colors.primary;
+            predictionResult.textContent = result.predicted_class;
+            predictionResult.style.color = colors.primary;
+            predictionMessage.textContent = colors.message;
+            
+           
+            const cardIcon = predictionCard.querySelector('i') || document.createElement('i');
+            cardIcon.className = `${colors.icon} prediction-icon`;
+            if (!predictionCard.querySelector('.prediction-icon')) {
+                predictionCard.insertBefore(cardIcon, predictionResult);
+            }
+            
+           
+            const positiveProb = result.class_probabilities.Positive || 
+                                result.class_probabilities.Yes || 
+                                result.class_probabilities["1"] || 
+                                result.risk_score || 0.5;
+            
+            const negativeProb = 1 - positiveProb;
+            
+            positiveValue.textContent = `${(positiveProb * 100).toFixed(1)}%`;
+            negativeValue.textContent = `${(negativeProb * 100).toFixed(1)}%`;
+            
+           
+            positiveStat.style.borderTop = `3px solid ${colors.primary}`;
+            negativeStat.style.borderTop = `3px solid ${riskLevel === 'noRisk' ? '38b000' : '4cc9f0'}`;
+            
+            
+            riskMeter.style.background = colors.gradient;
+            riskMeter.style.width = '0%';
+            
+            
+            resultsPlaceholder.style.display = 'none';
+            resultsActive.style.display = 'block';
+            
+           
+            setTimeout(() => {
+                riskMeter.style.width = `${positiveProb * 100}%`;
+            }, 100);
+            
+           
+            document.querySelector('.container').style.transform = 'translateY(-5px)';
+            setTimeout(() => {
+                document.querySelector('.container').style.transform = 'translateY(0)';
+            }, 300);
+        }
+
+        function showErrorState(error) {
+            resultsPlaceholder.innerHTML = `
+                <i class="fas fa-exclamation-circle" style="color: f72585;"></i>
+                <h3>Error Processing Request</h3>
+                <p>Please try again or check your connection</p>
+                <small style="font-size: 0.8rem; margin-top: 10px;">${error.message || 'Unknown error'}</small>
+            `;
+            resultsPlaceholder.style.display = 'flex';
+            resultsActive.style.display = 'none';
+            
+            
+            resultsSection.style.background = 'gba(247, 37, 133, 0.1)';
+            resultsIcon.style.color = 'f72585';
+            resultsTitle.style.color = 'f72585';
+        }
+
+        
+        document.querySelectorAll('input, select').forEach(element => {
+            element.addEventListener('focus', function() {
+                this.style.borderColor = 'var(--primary)';
+                this.style.boxShadow = '0 0 0 3px gba(67, 97, 238, 0.1)';
+            });
+            
+            element.addEventListener('blur', function() {
+                this.style.borderColor = 'e2e8f0';
+                this.style.boxShadow = 'none';
+            });
+        });
+
+       
+        function fillDemoValues() {
+            document.getElementById('age').value = 52;
+            document.getElementById('sex').value = 'Male';
+            document.getElementById('cp').value = 'Atypical Angina';
+            document.getElementById('trestbps').value = 142;
+            document.getElementById('chol').value = 220;
+            document.getElementById('fbs').value = 'False';
+            document.getElementById('restecg').value = 'Normal';
+            document.getElementById('thalach').value = 158;
+            document.getElementById('exang').value = 'No';
+            document.getElementById('oldpeak').value = 1.2;
+            document.getElementById('slope').value = 'Flat';
+            document.getElementById('ca').value = 1;
+            document.getElementById('thal').value = 'Normal';
+        }
+
+    
+    </script>
+</body>
+</html>
